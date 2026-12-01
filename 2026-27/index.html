@@ -185,6 +185,12 @@
   #onoff .kl-dek { margin: 0 0 var(--cds-gap-md); font-size: var(--cds-font-size-body); color: var(--color-fg-muted); line-height: 1.5; max-width: 64rem; text-wrap: pretty; }
   #onoff .kl-dek b { font-weight: 600; }
   #onoff .kl-onoff-chart { position: relative; }
+  /* Usage vs. efficiency scatter */
+  #usage .kl-headline { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.2; margin: 0 0 var(--cds-gap-xs); }
+  #usage .kl-dek { margin: 0 0 var(--cds-gap-md); font-size: var(--cds-font-size-body); color: var(--color-fg-muted); line-height: 1.5; max-width: 64rem; text-wrap: pretty; }
+  #usage .kl-usg-chart { position: relative; }
+  #usage .kl-onoff-wait { margin: 0; padding: var(--cds-pad-lg); border: 1px dashed var(--color-border-line); border-radius: var(--cds-radius); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+  #usage .kl-note { margin: var(--cds-gap-sm) 0 0; }
   #onoff .kl-onoff-wait { margin: 0; padding: var(--cds-pad-lg); border: 1px dashed var(--color-border-line); border-radius: var(--cds-radius); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
   @media (max-width: 640px) { .kl-hide-sm { display: none; } .kl td:first-child { min-width: 8.5rem; } .kl td, .kl th { padding: 6px 5px; } }
   [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
@@ -314,6 +320,14 @@
     <p class="kl-dek" data-draw="onoff-dek"></p>
     <p class="kl-onoff-wait" data-draw="onoff-wait" hidden></p>
     <div class="kl-onoff-chart" data-draw="onoff-chart" data-source="player_stats"></div>
+  </section>
+
+  <section class="kl-card" id="usage">
+    <h2 class="kl-headline" data-draw="usg-head" data-source="player_box">Who carries Kentucky's offense, and how efficiently</h2>
+    <p class="kl-dek" data-draw="usg-dek"></p>
+    <p class="kl-onoff-wait" data-draw="usg-wait" hidden></p>
+    <div class="kl-usg-chart" data-draw="usg-chart" data-source="player_box"></div>
+    <p class="kl-note" data-draw="usg-note"></p>
   </section>
 
   <section class="kl-grid">
@@ -1498,6 +1512,99 @@
       tip.style('left', Math.min(Math.max(0, px + 12), el.clientWidth - tw) + 'px').style('top', Math.max(0, py - 70) + 'px');
       g.attr('opacity', (o) => o === r ? 1 : 0.35);
     }).on('mouseleave', () => { tip.style('display', 'none'); g.attr('opacity', 1); });
+  });
+
+  // Usage vs. efficiency scatter: one dot per player, shown once the chosen games include 5 official games.
+  const USG = {games: 5, minShare: 0.10};
+  // Hand-written headline for the main view, set after reviewing the chart; shows only in the main view with no date range,
+  // and only while the latest game in the data is the one it was written through (null = use the automatic headline).
+  const USAGE_HEADLINE = {text: null, through: null};
+  const usgState = () => {
+    const t = inScope('scope_totals')[0], rows = inScope('player_box');
+    const teamMin = rows.reduce((s, r) => s + r.minutes, 0) / 5;
+    const fga = rows.reduce((s, r) => s + r.fga_tot, 0), fta = rows.reduce((s, r) => s + r.fta_tot, 0), pts = rows.reduce((s, r) => s + r.pts_tot, 0);
+    const shown = rows.filter((r) => r.usg !== null && r.ts !== null && r.minutes >= USG.minShare * teamMin).sort((a, b) => b.minutes - a.minutes);
+    return {games: t ? t.games : 0, ready: !!t && t.games >= USG.games, shown, teamTs: fga + fta ? pts / (2 * (fga + 0.44 * fta)) : null,
+      left: rows.filter((r) => !shown.includes(r)).map((r) => r.player)};
+  };
+  dash.draw('usg-head', (el) => {
+    const p = dash.params(), H = (window.KL_SEASON || {}).usage_headline || USAGE_HEADLINE;
+    const games = [...new Set(inScope('rotation').map((r) => r.game_id))].sort(), last = (kl.rows('rotation') || []).filter((r) => r.scope === 'all').map((r) => r.date + '|' + r.game_id).sort().pop();
+    el.textContent = H.text && kl.scope() === 'all' && !p.from && !p.to && last && last.split('|')[1] === H.through ? H.text : "Who carries Kentucky's offense, and how efficiently";
+  });
+  dash.draw('usg-dek', (el) => {
+    el.replaceChildren();
+    const st = usgState(); el.hidden = !(st.ready && st.shown.length); if (el.hidden) return;
+    const b = (t) => { const x = document.createElement('b'); x.textContent = t; return x; };
+    el.append('Each dot is a player. Further right, he finishes more of Kentucky\'s possessions with a shot, free throws or a turnover (', b('usage'),
+      '); higher, he scores more points per shot (', b('true shooting'), ', which counts threes and free throws). Bigger dots played more minutes.');
+  });
+  dash.draw('usg-wait', (el) => {
+    const st = usgState(); el.hidden = st.ready && st.shown.length > 0; if (el.hidden) return;
+    el.textContent = `This chart appears once the chosen games include ${USG.games} official games (${st.games} so far). The Player stats table below has usage and true shooting for every player.`;
+  });
+  dash.draw('usg-note', (el) => {
+    const st = usgState(); el.hidden = !(st.ready && st.shown.length); if (el.hidden) return;
+    el.textContent = `Usage averages 20% by definition (five players share every possession). The dashed lines mark that average and Kentucky's team true shooting${st.teamTs ? ' (' + d3.format('.1%')(st.teamTs) + ')' : ''}. Players with under 10% of the team's minutes aren't shown${st.left.length ? ' (' + st.left.join(', ') + ')' : ''}.${st.games < 15 ? ' Both measures swing a lot over a few games.' : ''}`;
+  });
+  dash.draw('usg-chart', (el) => {
+    el.replaceChildren();
+    const st = usgState(); if (!st.ready || !st.shown.length) return;
+    const rows = st.shown, W = el.clientWidth || 700, narrow = W < 520, H = narrow ? 360 : 440;
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', 'Usage rate versus true shooting percentage for each player, sized by minutes');
+    const fmt = d3.format('.0%');
+    const ux = d3.extent(rows.map((r) => r.usg).concat([0.2])), ty = d3.extent(rows.map((r) => r.ts).concat(st.teamTs ? [st.teamTs] : []));
+    const left = 44, right = 14, top = 30, bottom = 42;
+    const x = d3.scaleLinear([ux[0] - 0.02, ux[1] + 0.02], [left, W - right]).nice();
+    const y = d3.scaleLinear([ty[0] - 0.04, ty[1] + 0.04], [H - bottom, top]).nice();
+    const rMax = narrow ? 14 : 18, rr = d3.scaleSqrt([0, d3.max(rows, (r) => r.minutes)], [3, rMax]);
+    const g0 = svg.append('g');
+    g0.selectAll('.gx').data(x.ticks(narrow ? 4 : 6)).join('line').attr('x1', (v) => x(v)).attr('x2', (v) => x(v)).attr('y1', top).attr('y2', H - bottom).attr('stroke', 'var(--cds-chart-grid)');
+    g0.selectAll('.gy').data(y.ticks(5)).join('line').attr('x1', left).attr('x2', W - right).attr('y1', (v) => y(v)).attr('y2', (v) => y(v)).attr('stroke', 'var(--cds-chart-grid)');
+    const cap = (s) => s.attr('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)');
+    cap(g0.selectAll('.tx').data(x.ticks(narrow ? 4 : 6)).join('text').attr('x', (v) => x(v)).attr('y', H - bottom + 16).attr('text-anchor', 'middle').text(fmt));
+    cap(g0.selectAll('.ty').data(y.ticks(5)).join('text').attr('x', left - 6).attr('y', (v) => y(v)).attr('dy', '0.35em').attr('text-anchor', 'end').text(fmt));
+    cap(svg.append('text').attr('x', (left + W - right) / 2).attr('y', H - 6).attr('text-anchor', 'middle')).text('Usage: share of possessions he finishes →');
+    cap(svg.append('text').attr('x', 4).attr('y', 12)).text('↑ True shooting: points per shot attempt');
+    // Reference lines: average usage (20%) and team true shooting.
+    svg.append('line').attr('x1', x(0.2)).attr('x2', x(0.2)).attr('y1', top).attr('y2', H - bottom).attr('stroke', 'var(--color-fg)').attr('stroke-dasharray', '2 3');
+    if (st.teamTs) svg.append('line').attr('x1', left).attr('x2', W - right).attr('y1', y(st.teamTs)).attr('y2', y(st.teamTs)).attr('stroke', 'var(--color-fg)').attr('stroke-dasharray', '2 3');
+    // Quadrant labels in the corners.
+    const ql = [['Smaller role, more efficient', left + 6, top + 12, 'start'], ['Bigger role, more efficient', W - right - 6, top + 12, 'end'],
+      ['Smaller role, less efficient', left + 6, H - bottom - 8, 'start'], ['Bigger role, less efficient', W - right - 6, H - bottom - 8, 'end']];
+    if (!narrow) ql.forEach(([t, qx, qy, a]) => svg.append('text').attr('x', qx).attr('y', qy).attr('text-anchor', a).attr('fill', 'var(--color-fg-muted)')
+      .style('font-size', 'var(--cds-font-size-caption)').style('font-style', 'italic').text(t));
+    const ON = dash.colors[0];
+    const dots = svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.usg)).attr('cy', (r) => y(r.ts)).attr('r', (r) => rr(r.minutes))
+      .attr('fill', ON).attr('fill-opacity', 0.55).attr('stroke', ON).attr('stroke-width', 1.5);
+    // Direct labels: try right, left, above, below each dot and keep the first spot that doesn't collide.
+    const probe = svg.append('text').style('font-size', 'var(--cds-font-size-caption)').style('font-weight', 600);
+    const boxes = rows.map((r) => ({x0: x(r.usg) - rr(r.minutes), x1: x(r.usg) + rr(r.minutes), y0: y(r.ts) - rr(r.minutes), y1: y(r.ts) + rr(r.minutes)}));
+    const hit = (b) => boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0) || b.x0 < left || b.x1 > W - right || b.y0 < top || b.y1 > H - bottom;
+    rows.forEach((r) => {
+      probe.text(r.player); const w = probe.node().getComputedTextLength(), h = 13, cx = x(r.usg), cy = y(r.ts), rad = rr(r.minutes);
+      const spots = [[cx + rad + 4, cy, 'start'], [cx - rad - 4, cy, 'end'], [cx, cy - rad - 6, 'middle'], [cx, cy + rad + 13, 'middle']];
+      let pick = spots[0];
+      for (const s of spots) {
+        const x0 = s[2] === 'start' ? s[0] : s[2] === 'end' ? s[0] - w : s[0] - w / 2, b = {x0, x1: x0 + w, y0: s[1] - h / 2 - 2, y1: s[1] + h / 2};
+        if (!hit(b)) { pick = s; boxes.push(b); break; }
+      }
+      svg.append('text').attr('x', pick[0]).attr('y', pick[1]).attr('dy', '0.35em').attr('text-anchor', pick[2]).attr('fill', 'var(--color-fg)')
+        .style('font-size', 'var(--cds-font-size-caption)').style('font-weight', 600).style('pointer-events', 'none').text(r.player);
+    });
+    probe.remove();
+    const tip = d3.select(el).append('div').attr('class', 'kl-tip').style('display', 'none');
+    dots.on('mousemove', (ev, r) => {
+      const [px, py] = d3.pointer(ev, el);
+      tip.style('display', null).html('');
+      tip.append('div').attr('class', 'kl-tip-h').text(r.full_name || r.player);
+      tip.append('div').text(`Usage ${d3.format('.1%')(r.usg)} · True shooting ${d3.format('.1%')(r.ts)}`);
+      tip.append('div').text(`${r.pts_tot} pts on ${r.fga_tot} shots and ${r.fta_tot} free throws · ${Math.round(r.minutes)} min in ${r.gp} games`);
+      const tw = tip.node().offsetWidth;
+      tip.style('left', Math.min(Math.max(0, px + 12), el.clientWidth - tw) + 'px').style('top', Math.max(0, py - 70) + 'px');
+      dots.attr('fill-opacity', (o) => o === r ? 0.85 : 0.2);
+    }).on('mouseleave', () => { tip.style('display', 'none'); dots.attr('fill-opacity', 0.55); });
   });
 
   dash.onData(() => {
