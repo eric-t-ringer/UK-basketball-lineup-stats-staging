@@ -289,9 +289,11 @@
   const width = (el) => Math.max(280, el.clientWidth || el.parentNode.clientWidth || 600);
 
   // ---------- data ----------
+  // On the staging site, read the live site's data, which the nightly scheduled tasks keep current.
+  const DATA_ROOT = /UK-basketball-lineup-stats-staging/i.test(location.pathname) ? '/UK-basketball-lineup-stats/' : '../';
   const D = {};
   const load = (s) => Promise.all(['kentucky_segments', 'kentucky_schedule', 'kentucky_player_games'].map((f) =>
-    fetch(`../${s}/data/${f}.json`, {cache: 'no-cache'}).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); })))
+    fetch(`${DATA_ROOT}${s}/data/${f}.json`, {cache: 'no-cache'}).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); })))
     .then(([seg, sched, pg]) => {
       seg.forEach((r) => {
         r.set = new Set(r.players.split(';'));
