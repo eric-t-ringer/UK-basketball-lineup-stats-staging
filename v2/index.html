@@ -11,21 +11,21 @@
     color-scheme: light dark;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
-    --bg: #fbfbf9; --panel: #ffffff; --fg: #1b1b19; --muted: #6b6b64; --faint: #9a9a92; --line: #e4e3dd; --grid: #efeee9;
-    --uk: #0033a0; --uk-soft: #dbe4f7; --neg: #c2502a; --neutral: #ecebe6; --na: #f3f2ee; --hatch: #d9d8d1;
-    --tip-bg: #ffffff; --tip-line: #d4d3cc; --shadow: 0 6px 20px rgba(0,0,0,.12);
+    --bg: #f3f6fb; --panel: #ffffff; --fg: #1d1d1b; --muted: #5f6573; --faint: #9aa1ae; --line: #dde3ee; --grid: #e6ebf3;
+    --uk: #0033a0; --uk-deep: #002579; --uk-tint: #e8eef9; --neg: #c2502a; --neutral: #e6eaf1; --na: #eef1f6; --hatch: #d3dae6;
+    --tip-bg: #ffffff; --tip-line: #d3dae6; --shadow: 0 6px 20px rgba(16,32,64,.12);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #141413; --panel: #1c1c1b; --fg: #ecebe6; --muted: #a5a49d; --faint: #75746e; --line: #31312e; --grid: #262624;
-      --uk: #7fa6ff; --uk-soft: #23345c; --neg: #f0875f; --neutral: #2e2e2b; --na: #20201f; --hatch: #3a3a36;
-      --tip-bg: #262624; --tip-line: #3d3d39; --shadow: 0 6px 20px rgba(0,0,0,.5);
+      --bg: #111317; --panel: #1a1d23; --fg: #f2f4f8; --muted: #b4bac6; --faint: #6f7787; --line: #2d323c; --grid: #262a33;
+      --uk: #7fa6ff; --uk-deep: #00266f; --uk-tint: #1d2129; --neg: #f0875f; --neutral: #2a2f38; --na: #1f232a; --hatch: #3a404c;
+      --tip-bg: #22262e; --tip-line: #3a404c; --shadow: 0 6px 20px rgba(0,0,0,.5);
     }
   }
   :root[data-theme="dark"] {
-    --bg: #141413; --panel: #1c1c1b; --fg: #ecebe6; --muted: #a5a49d; --faint: #75746e; --line: #31312e; --grid: #262624;
-    --uk: #7fa6ff; --uk-soft: #23345c; --neg: #f0875f; --neutral: #2e2e2b; --na: #20201f; --hatch: #3a3a36;
-    --tip-bg: #262624; --tip-line: #3d3d39; --shadow: 0 6px 20px rgba(0,0,0,.5);
+    --bg: #111317; --panel: #1a1d23; --fg: #f2f4f8; --muted: #b4bac6; --faint: #6f7787; --line: #2d323c; --grid: #262a33;
+    --uk: #7fa6ff; --uk-deep: #00266f; --uk-tint: #1d2129; --neg: #f0875f; --neutral: #2a2f38; --na: #1f232a; --hatch: #3a404c;
+    --tip-bg: #22262e; --tip-line: #3a404c; --shadow: 0 6px 20px rgba(0,0,0,.5);
   }
   html { background: var(--bg); }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); -webkit-text-size-adjust: 100%; }
@@ -33,24 +33,29 @@
   .staging { background: #b3261e; color: #fff; font: 600 13px/1.4 var(--sans); text-align: center; padding: 6px 16px; }
   .staging a { color: #fff; }
   .page { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
-  header.top { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 8px; }
-  .seasons { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
-  .seasons a { text-decoration: none; color: var(--muted); }
-  .seasons a[aria-current="page"] { color: var(--fg); font-weight: 650; border-bottom: 2px solid var(--uk); }
-  h1 { font: 700 clamp(26px, 4.4vw, 38px)/1.12 var(--serif); margin: 0 0 8px; letter-spacing: -0.01em; }
-  .dek { font: 17px/1.45 var(--serif); color: var(--muted); margin: 0 0 16px; max-width: 46em; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px 18px; margin: 14px 0 4px; }
+  header.top { background: linear-gradient(135deg, #0033a0 0%, #002579 100%); color: #fff; border-radius: 14px; padding: 22px 24px 20px; }
+  header.top a { color: #fff; }
+  .seasons { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; margin-bottom: 14px; }
+  .seasons a { text-decoration: none; color: rgba(255,255,255,.75); }
+  .seasons a[aria-current="page"] { color: #fff; font-weight: 650; border-bottom: 2px solid #fff; }
+  h1 { font: 700 clamp(26px, 4.4vw, 38px)/1.12 var(--serif); margin: 0 0 8px; letter-spacing: -0.01em; color: #fff; }
+  .dek { font: 17px/1.45 var(--serif); color: rgba(255,255,255,.85); margin: 0; max-width: 46em; }
+  .through { font-size: 13px; color: rgba(255,255,255,.8); margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.22); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0 4px; }
+  .tile { background: var(--panel); border-top: 4px solid #0033a0; border-radius: 8px; padding: 10px 12px; }
   .tile .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-  .tile .v { font: 650 24px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+  .tile .v { font: 650 24px/1.2 var(--sans); font-variant-numeric: tabular-nums; color: var(--uk); }
   .tile .s { font-size: 12px; color: var(--muted); }
-  .through { font-size: 13px; color: var(--muted); margin-top: 10px; }
-  .controls { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 0; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; }
+  .controls { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); margin-top: 8px; padding: 10px 0; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; }
   .controls label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 3px; }
   .controls label.check { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; color: var(--fg); padding-bottom: 6px; }
-  select { font: inherit; font-size: 14px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; max-width: 100%; }
-  section { margin-top: 44px; }
+  select { font: inherit; font-size: 14px; color: var(--fg); background: var(--panel); border: 1px solid var(--uk); border-radius: 6px; padding: 5px 8px; max-width: 100%; }
+  section { margin-top: 18px; background: var(--panel); border-top: 4px solid #0033a0; border-radius: 10px; padding: 18px 20px 20px; }
+  @media (max-width: 560px) { section { padding: 16px 12px 18px; } header.top { padding: 18px 16px; } }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) section, :root:not([data-theme="light"]) .tile { border-top-color: #2f5fd0; } }
+  :root[data-theme="dark"] section, :root[data-theme="dark"] .tile { border-top-color: #2f5fd0; }
   .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--uk); font-weight: 650; margin: 0 0 4px; }
-  h2 { font: 700 clamp(20px, 3vw, 25px)/1.22 var(--serif); margin: 0 0 6px; }
+  h2 { font: 700 clamp(20px, 3vw, 25px)/1.22 var(--serif); margin: 0 0 6px; color: var(--fg); }
   .lede { color: var(--muted); margin: 0 0 14px; max-width: 46em; }
   h3.lbl-head { font: 650 14px/1.3 var(--sans); margin: 0 0 8px; }
   .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; max-width: 52em; }
@@ -69,13 +74,18 @@
   .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; width: 100%; }
   th, td { padding: 5px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
-  th { font-weight: 600; color: var(--muted); font-size: 12px; cursor: pointer; user-select: none; vertical-align: bottom; }
+  th { font-weight: 600; color: #fff; background: #0033a0; border-bottom: 0; font-size: 12px; cursor: pointer; user-select: none; vertical-align: bottom; }
+  thead tr:first-child th:first-child { border-top-left-radius: 6px; } thead tr:first-child th:last-child { border-top-right-radius: 6px; }
+  tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--uk-tint) 55%, transparent); }
+  td a.box { font-weight: 600; }
+  tr.future td { color: var(--muted); }
   th:first-child, td:first-child { text-align: left; }
   th.sorted::after { content: " ▾"; }
   th.sorted.asc::after { content: " ▴"; }
   td.name { white-space: normal; min-width: 180px; }
   .ff td.c { color: var(--fg); }
-  .ff th.grp { text-align: center; cursor: default; border-bottom: 0; }
+  .ff th.grp { text-align: center; cursor: default; background: #1d4fb8; }
+  .ff th.blank { background: #0033a0; cursor: default; }
   details { border-top: 1px solid var(--line); padding: 10px 0; }
   details summary { cursor: pointer; font-weight: 600; }
   details .scroll { margin-top: 10px; }
@@ -85,7 +95,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .picker button[aria-pressed="true"] { color: #10172a; } }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
   @media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
-  footer { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 16px; font-size: 13px; color: var(--muted); }
+  footer { margin-top: 28px; border-top: 4px solid #0033a0; padding-top: 16px; font-size: 13px; color: var(--muted); }
   footer p { max-width: 52em; }
   .err { color: var(--neg); }
 </style>
@@ -97,9 +107,9 @@
     <nav class="seasons" id="seasons" aria-label="Seasons"></nav>
     <h1>Is Kentucky playing its best lineups?</h1>
     <p class="dek" id="dek">Who plays together, how those groups do, and why: the four factors on offense and defense, from every possession in the official play-by-play.</p>
-    <div class="tiles" id="tiles"></div>
     <div class="through" id="through"></div>
   </header>
+  <div class="tiles" id="tiles"></div>
 
   <div class="controls" role="group" aria-label="Filters">
     <label>Games
@@ -197,6 +207,9 @@
     <p class="eyebrow">Results</p>
     <h2 id="games-head">The season so far</h2>
     <div class="chart" id="games"></div>
+    <h3 class="lbl-head" style="margin-top:18px">Game log</h3>
+    <p class="note" style="margin:0 0 8px">Every game on the schedule; click a result for the official box score (PDF). Lineup data is usually added the night of each game. "In view" marks the games the filters above include.</p>
+    <div class="scroll"><table id="t-games"></table></div>
   </section>
 
   <section id="s-ref">
@@ -572,7 +585,7 @@
     const top = V.lu.slice(0, 8);
     const c = diverge(1);
     const scaleK = {efg: 0.08, tov: 0.06, orb: 0.10, ftr: 0.15, oefg: 0.08, otov: 0.06, drb: 0.10, oftr: 0.15};
-    let h = '<thead><tr><th></th><th></th><th></th><th class="grp" colspan="4">Kentucky on offense</th><th class="grp" colspan="4">Kentucky on defense</th></tr><tr><th>Lineup</th><th>Poss.</th><th>Net (adj.)</th>' + cols.map((k) => `<th title="${META[k][0]}">${META[k][1]}</th>`).join('') + '</tr></thead><tbody>';
+    let h = '<thead><tr><th class="blank"></th><th class="blank"></th><th class="blank"></th><th class="grp" colspan="4">Kentucky on offense</th><th class="grp" colspan="4">Kentucky on defense</th></tr><tr><th>Lineup</th><th>Poss.</th><th>Net (adj.)</th>' + cols.map((k) => `<th title="${META[k][0]}">${META[k][1]}</th>`).join('') + '</tr></thead><tbody>';
     top.forEach((l) => {
       h += `<tr><td class="name">${l.names.map(esc).join(' · ')}</td><td>${Math.round(l.a.poss)}</td><td style="background:${diverge(20)(l.adj)};color:${Math.abs(l.adj) > 13 ? '#fff' : 'inherit'}">${sgn(l.adj)}</td>`;
       cols.forEach((k) => { const v = M[k](l.a), tv = M[k](team); const d = v == null ? 0 : (v - tv) * META[k][3] / scaleK[k]; const bg = v == null ? 'transparent' : c(d); h += `<td class="c" style="background:${bg};${Math.abs(d) > 0.65 ? 'color:#fff' : ''}">${v == null ? '—' : META[k][2](v)}</td>`; });
@@ -714,7 +727,7 @@
   const renderGames = () => {
     const el = $('games'); el.innerHTML = '';
     const gs = V.games.map((g) => { const m = (g.result || '').match(/^([WL]) (\d+)-(\d+)/); return m ? {g, w: m[1] === 'W', mg: (m[1] === 'W' ? 1 : -1) * Math.abs(+m[2] - +m[3]), sc: m[2] + '-' + m[3]} : null; }).filter(Boolean);
-    if (!gs.length) return;
+    if (!gs.length) { renderGameLog(); return; }
     const W = width(el), narrow = W < 560, H = 200, m = {l: 30, r: 6, t: 14, b: narrow ? 20 : 66};
     const ext = d3.max(gs, (d) => Math.abs(d.mg));
     const x = d3.scaleBand(gs.map((d) => d.g.game_id), [m.l, W - m.r]).padding(0.18), y = d3.scaleLinear([-ext, ext], [H - m.b, m.t]).nice();
@@ -728,7 +741,23 @@
       .on('mousemove', (ev, d) => showTip(ev, `<b>${fmtDate(d.g.date)} ${d.g.site === 'Away' ? 'at' : 'vs.'} ${esc(d.g.opponent)}</b>` + row('Result', esc(d.g.result)) + row('Type', esc(d.g.game_type)) + '<div class="r"><span>Click for the official box score</span></div>')).on('mouseleave', hideTip);
     if (!narrow) svg.append('g').selectAll('text').data(gs).join('text').attr('transform', (d) => `translate(${x(d.g.game_id) + x.bandwidth() / 2},${H - m.b + 8}) rotate(-55)`).attr('text-anchor', 'end').attr('class', 'lbl-muted').style('font-size', '10.5px').text((d) => (d.g.site === 'Away' ? '@' : '') + d.g.opponent);
     const w = gs.filter((d) => d.w).length;
+    renderGameLog();
     $('games-head').textContent = `${w}–${gs.length - w} in these games, by an average of ${sgn(d3.mean(gs, (d) => d.mg))} points`;
+  };
+
+  const renderGameLog = () => {
+    const s = state.season, inView = new Set(V.games.map((g) => g.game_id));
+    const segs = d3.group(D[s].seg, (r) => r.game_id);
+    const rows = D[s].sched.slice().sort((a, b) => d3.ascending(a.date, b.date)).map((g) => {
+      const v = segs.get(g.game_id), by = v ? d3.rollups(v, (x) => d3.sum(x, (r) => r.seconds), (r) => r.players).sort((a, b) => b[1] - a[1]) : [];
+      const a = v ? agg(v.filter((r) => !state.noGt || !r.garbage)) : null;
+      return {g, n: by.length, top: by[0], net: a ? M.net(a) : null};
+    });
+    const link = (g) => (g.result && /^https:\/\/storage\.googleapis\.com\/ukathletics-com\//.test(g.box_score_url || '')
+      ? `<a class="box" href="${esc(g.box_score_url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(g.result)} vs. ${esc(g.opponent)}, official box score (PDF, opens in a new tab)">${esc(g.result)}</a>`
+      : esc(g.result || (g.tipoff_et ? g.tipoff_et + ' ET' : '')));
+    $('t-games').innerHTML = '<thead><tr><th>Date</th><th style="text-align:left">Opponent</th><th style="text-align:left">Site</th><th>Result</th><th title="Scoring margin per 100 possessions from the play-by-play">Net /100</th><th>Lineups</th><th style="text-align:left">Most-used lineup</th><th>Its min</th><th>In view</th></tr></thead><tbody>' +
+      rows.map(({g, n, top, net}) => `<tr${g.result ? '' : ' class="future"'}><td>${fmtDate(g.date)}</td><td style="text-align:left">${esc(g.opponent)}${g.game_type === 'Exhibition' ? ' · <span style="color:var(--muted)">Exhibition</span>' : g.game_type === 'Postseason' ? ' · <span style="color:var(--muted)">Postseason</span>' : ''}</td><td style="text-align:left">${esc(g.site)}</td><td>${link(g)}</td><td>${net == null ? '—' : sgn(net)}</td><td>${n || '—'}</td><td style="text-align:left;white-space:normal;min-width:220px">${top ? esc(top[0].split(';').join(' · ')) : '—'}</td><td>${top ? f1(top[1] / 60) : '—'}</td><td>${inView.has(g.game_id) ? 'Yes' : n ? '—' : ''}</td></tr>`).join('') + '</tbody>';
   };
 
   // ---------- 10. reference tables ----------
