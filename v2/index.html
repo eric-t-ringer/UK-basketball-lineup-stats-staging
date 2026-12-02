@@ -400,7 +400,7 @@
 
   // ---------- header ----------
   const renderHeader = () => {
-    $('seasons').innerHTML = SEASONS.map((s) => `<a href="?season=${s}" data-s="${s}"${s === state.season ? ' aria-current="page"' : ''}>${s}</a>`).join('') + '<a href="../">Current site</a>';
+    $('seasons').innerHTML = SEASONS.map((s) => `<a href="?season=${s}" data-s="${s}"${s === state.season ? ' aria-current="page"' : ''}>${s}</a>`).join('');
     $('seasons').querySelectorAll('a[data-s]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); state.season = a.dataset.s; render(); }));
     const s = state.season, sch = D[s].sched;
     const res = gameSet(s, state.games).map((g) => (g.result || '')[0]);
