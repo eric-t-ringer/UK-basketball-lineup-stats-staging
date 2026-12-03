@@ -172,7 +172,7 @@
   <section id="s-lufactors">
     <p class="eyebrow">Lineups</p>
     <h2>The four factors for Kentucky's most-used lineups</h2>
-    <p class="lede">Shading compares each lineup with the team as a whole: blue is better than the team, orange worse, whichever direction "better" is for that factor.</p>
+    <p class="lede">Shading compares each lineup with the team as a whole: blue is better than the team, orange worse, whichever direction "better" is for that factor. Click a column header to sort by it; click again to flip the order.</p>
     <div class="scroll"><table class="ff" id="lu-ff"></table></div>
     <p class="note">Lineup samples are small: a lineup with 60 possessions can swing several points on one hot shooting night. Net is adjusted toward the team average; the factors are not.</p>
   </section>
@@ -581,20 +581,43 @@
   };
 
   // ---------- 5. lineup four factors table ----------
+  // Sort state for the lineup four-factors table: click a header to sort by it, click again to flip the order.
+  const luSort = {key: 'poss', asc: false};
   const renderLineupFactors = () => {
     const t = $('lu-ff'), team = V.team;
     const cols = ['efg', 'tov', 'orb', 'ftr', 'oefg', 'otov', 'drb', 'oftr'];
-    const top = V.lu.slice(0, 8);
     const c = diverge(1);
     const scaleK = {efg: 0.08, tov: 0.06, orb: 0.10, ftr: 0.15, oefg: 0.08, otov: 0.06, drb: 0.10, oftr: 0.15};
-    let h = '<thead><tr><th class="blank"></th><th class="blank"></th><th class="blank"></th><th class="grp" colspan="4">Kentucky on offense</th><th class="grp" colspan="4">Kentucky on defense</th></tr><tr><th>Lineup</th><th>Poss.</th><th>Net (adj.)</th>' + cols.map((k) => `<th title="${META[k][0]}">${META[k][1]}</th>`).join('') + '</tr></thead><tbody>';
+    const val = (l, k) => (k === 'name' ? l.names.join(' · ') : k === 'poss' ? l.a.poss : k === 'adj' ? l.adj : M[k](l.a));
+    const top = V.lu.slice(0, 8).sort((x, y) => {
+      const vx = val(x, luSort.key), vy = val(y, luSort.key);
+      if (vx == null || vy == null) return (vx == null) - (vy == null); // blanks always last
+      return luSort.asc ? d3.ascending(vx, vy) : d3.descending(vx, vy);
+    });
+    const th = (k, label, title) => {
+      const on = luSort.key === k;
+      return `<th data-k="${k}" class="${on ? 'sorted' + (luSort.asc ? ' asc' : '') : ''}" title="${esc(title || label)}" aria-sort="${on ? (luSort.asc ? 'ascending' : 'descending') : 'none'}" tabindex="0">${label}</th>`;
+    };
+    let h = '<thead><tr><th class="blank"></th><th class="blank"></th><th class="blank"></th><th class="grp" colspan="4">Kentucky on offense</th><th class="grp" colspan="4">Kentucky on defense</th></tr><tr>' +
+      th('name', 'Lineup', 'Sort by lineup name') + th('poss', 'Poss.', 'Possessions played together') + th('adj', 'Net (adj.)', 'Scoring margin per 100 possessions, adjusted for sample size') +
+      cols.map((k) => th(k, META[k][1], META[k][0])).join('') + '</tr></thead><tbody>';
     top.forEach((l) => {
       h += `<tr><td class="name">${l.names.map(esc).join(' · ')}</td><td>${Math.round(l.a.poss)}</td><td style="background:${diverge(20)(l.adj)};color:${Math.abs(l.adj) > 13 ? '#fff' : 'inherit'}">${sgn(l.adj)}</td>`;
       cols.forEach((k) => { const v = M[k](l.a), tv = M[k](team); const d = v == null ? 0 : (v - tv) * META[k][3] / scaleK[k]; const bg = v == null ? 'transparent' : c(d); h += `<td class="c" style="background:${bg};${Math.abs(d) > 0.65 ? 'color:#fff' : ''}">${v == null ? '—' : META[k][2](v)}</td>`; });
       h += '</tr>';
     });
-    h += `<tr><td class="name"><b>Team</b></td><td>${Math.round(team.poss)}</td><td>${sgn(V.teamNet)}</td>` + cols.map((k) => `<td><b>${M[k](team) == null ? '—' : META[k][2](M[k](team))}</b></td>`).join('') + '</tr></tbody>';
+    h += `<tr class="team-row"><td class="name"><b>Team</b></td><td>${Math.round(team.poss)}</td><td>${sgn(V.teamNet)}</td>` + cols.map((k) => `<td><b>${M[k](team) == null ? '—' : META[k][2](M[k](team))}</b></td>`).join('') + '</tr></tbody>';
     t.innerHTML = h;
+    t.querySelectorAll('th[data-k]').forEach((el) => {
+      const go = () => {
+        const k = el.dataset.k;
+        if (luSort.key === k) luSort.asc = !luSort.asc; else { luSort.key = k; luSort.asc = k === 'name'; }
+        renderLineupFactors();
+        const again = t.querySelector(`th[data-k="${k}"]`); if (again) again.focus();
+      };
+      el.addEventListener('click', go);
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
   };
 
   // ---------- 6. on/off with picker ----------
