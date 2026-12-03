@@ -57,6 +57,7 @@
   .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--uk); font-weight: 650; margin: 0 0 4px; }
   h2 { font: 700 clamp(20px, 3vw, 25px)/1.22 var(--serif); margin: 0 0 6px; color: var(--fg); }
   .lede { color: var(--muted); margin: 0 0 14px; max-width: 46em; }
+  #lu-ff tr.thin td { opacity: 0.55; }
   .controls-inline { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
   .controls-inline select { margin: 0 4px; }
   h3.lbl-head { font: 650 14px/1.3 var(--sans); margin: 0 0 8px; }
@@ -176,7 +177,7 @@
     <h2 id="lu-head">The four factors for Kentucky's lineups</h2>
     <p class="lede">Shading compares each lineup with the team as a whole: blue is better than the team, orange worse, whichever direction "better" is for that factor. Click a column header to sort by it; click again to flip the order.</p>
     <div class="controls-inline"><label>Show lineups with at least
-      <select id="f-lumin"><option value="25">25</option><option value="40">40</option><option value="50">50</option><option value="100">100</option></select> possessions together</label></div>
+      <select id="f-lumin"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="25">25</option><option value="40">40</option><option value="50">50</option><option value="100">100</option></select> possessions together</label></div>
     <div class="scroll"><table class="ff" id="lu-ff"></table></div>
     <p class="note" id="lu-note"></p>
   </section>
@@ -250,7 +251,7 @@
     season: SEASONS.includes(q.get('season')) ? q.get('season') : SEASONS[0],
     games: ['official', 'major', 'sec', 'last10', 'all'].includes(q.get('games')) ? q.get('games') : 'official',
     min: [50, 100, 150, 200].includes(+q.get('min')) ? +q.get('min') : 100,
-    lumin: [25, 40, 50, 100].includes(+q.get('lumin')) ? +q.get('lumin') : 40,
+    lumin: [5, 10, 15, 25, 40, 50, 100].includes(+q.get('lumin')) ? +q.get('lumin') : null,
     noGt: q.get('gt') !== 'in',
     metric: q.get('m') || 'net',
   };
@@ -259,7 +260,7 @@
     if (state.season !== SEASONS[0]) p.set('season', state.season);
     if (state.games !== 'official') p.set('games', state.games);
     if (state.min !== 100) p.set('min', state.min);
-    if (state.lumin !== 40) p.set('lumin', state.lumin);
+    if (state.lumin != null) p.set('lumin', state.lumin);
     if (!state.noGt) p.set('gt', 'in');
     if (state.metric !== 'net') p.set('m', state.metric);
     try { history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '')); } catch (e) {}
@@ -595,10 +596,13 @@
     const c = diverge(1);
     const scaleK = {efg: 0.08, tov: 0.06, orb: 0.10, ftr: 0.15, oefg: 0.08, otov: 0.06, drb: 0.10, oftr: 0.15};
     const val = (l, k) => (k === 'name' ? l.names.join(' · ') : k === 'poss' ? l.a.poss : k === 'adj' ? l.adj : M[k](l.a));
-    const MIN = state.lumin; $('f-lumin').value = String(MIN);
+    // With no choice made, use the highest minimum that still shows at least 8 lineups (or the lowest option).
+    const LUMIN_OPTS = [5, 10, 15, 25, 40, 50, 100];
+    const MIN = state.lumin != null ? state.lumin : (LUMIN_OPTS.slice().reverse().find((v) => V.lu.filter((l) => l.a.poss >= v).length >= 8) || LUMIN_OPTS[0]);
+    $('f-lumin').value = String(MIN);
     const shown = V.lu.filter((l) => l.a.poss >= MIN);
     $('lu-head').textContent = shown.length === 1 ? `Only one Kentucky lineup has played ${MIN}+ possessions together` : `The four factors for every lineup with ${MIN}+ possessions together`;
-    $('lu-note').textContent = `${shown.length} of ${V.lu.length} lineups have played at least ${MIN} possessions together (garbage time excluded when that box is checked). The Lineups reference table at the bottom has every lineup. Even at this size a lineup can swing several points on one hot shooting night; Net is adjusted toward the team average, the four factors are not.`;
+    $('lu-note').textContent = `${shown.length} of ${V.lu.length} lineups have played at least ${MIN} possessions together (garbage time excluded when that box is checked)${state.lumin == null ? '; the minimum is set automatically to show at least 8 lineups' : ''}. Faded rows have fewer than 25 possessions, where a few plays can swing every number. The Lineups reference table at the bottom has every lineup. Even at this size a lineup can swing several points on one hot shooting night; Net is adjusted toward the team average, the four factors are not.`;
     if (!shown.length) { t.innerHTML = ''; $('lu-note').textContent = `No lineup has played ${MIN} possessions together yet. Pick a lower minimum, or see every lineup in the reference table at the bottom.`; return; }
     const top = shown.sort((x, y) => {
       const vx = val(x, luSort.key), vy = val(y, luSort.key);
@@ -613,7 +617,7 @@
       th('name', 'Lineup', 'Sort by lineup name') + th('poss', 'Poss.', 'Possessions played together') + th('adj', 'Net (adj.)', 'Scoring margin per 100 possessions, adjusted for sample size') +
       cols.map((k) => th(k, META[k][1], META[k][0])).join('') + '</tr></thead><tbody>';
     top.forEach((l) => {
-      h += `<tr><td class="name">${l.names.map(esc).join(' · ')}</td><td>${Math.round(l.a.poss)}</td><td style="background:${diverge(20)(l.adj)};color:${Math.abs(l.adj) > 13 ? '#fff' : 'inherit'}">${sgn(l.adj)}</td>`;
+      h += `<tr${l.a.poss < 25 ? ' class="thin" title="Under 25 possessions together: a few plays can swing these numbers"' : ''}><td class="name">${l.names.map(esc).join(' · ')}</td><td>${Math.round(l.a.poss)}</td><td style="background:${diverge(20)(l.adj)};color:${Math.abs(l.adj) > 13 ? '#fff' : 'inherit'}">${sgn(l.adj)}</td>`;
       cols.forEach((k) => { const v = M[k](l.a), tv = M[k](team); const d = v == null ? 0 : (v - tv) * META[k][3] / scaleK[k]; const bg = v == null ? 'transparent' : c(d); h += `<td class="c" style="background:${bg};${Math.abs(d) > 0.65 ? 'color:#fff' : ''}">${v == null ? '—' : META[k][2](v)}</td>`; });
       h += '</tr>';
     });
