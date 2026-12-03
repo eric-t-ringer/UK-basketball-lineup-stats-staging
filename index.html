@@ -607,9 +607,12 @@
     const el = $('onoff'); el.innerHTML = ''; $('onoff-note').textContent = '';
     if (V.nGames < GATE) { gateMsg(el, 'On/off comparisons'); return; }
     const k = state.metric, [label, , fmt, better] = META[k];
-    const data = V.onoff.filter((d) => d.off.poss >= 40).map((d) => ({p: d.p, on: M[k](d.on), off: M[k](d.off), onP: d.on.poss, offP: d.off.poss}))
+    const OFF_MIN = 70, OFF_SOLID = 140; // bench possessions: about 40 and 80 minutes
+    const hidden = V.onoff.filter((d) => d.off.poss < OFF_MIN);
+    const data = V.onoff.filter((d) => d.off.poss >= OFF_MIN).map((d) => ({p: d.p, on: M[k](d.on), off: M[k](d.off), onP: d.on.poss, offP: d.off.poss}))
       .filter((d) => d.on != null && d.off != null).sort((a, b) => ((b.on - b.off) * (better || 1)) - ((a.on - a.off) * (better || 1)));
-    if (!data.length) return;
+    if (!data.length) { el.innerHTML = '<div class="wait">No player has sat long enough yet to compare on and off.</div>'; return; }
+    data.forEach((d) => { d.small = d.offP < OFF_SOLID; });
     const W = width(el), narrow = W < 560, lab = narrow ? 92 : 120, rh = 28, H = data.length * rh + 34;
     const ext = d3.extent(data.flatMap((d) => [d.on, d.off]));
     const x = d3.scaleLinear(ext, [lab + 10, W - (narrow ? 70 : 110)]).nice();
@@ -622,25 +625,28 @@
     const pos = css('--uk'), neg = css('--neg'), off = css('--faint');
     data.forEach((d, i) => {
       const y = i * rh + 14, good = better === 0 ? true : (d.on - d.off) * better >= 0, col = better === 0 ? pos : good ? pos : neg;
-      const g = svg.append('g');
-      g.append('text').attr('x', lab).attr('y', y).attr('dy', '0.35em').attr('text-anchor', 'end').style('font-size', '12.5px').text(d.p);
+      const g = svg.append('g').attr('opacity', d.small ? 0.42 : 1);
+      g.append('text').attr('x', lab).attr('y', y).attr('dy', '0.35em').attr('text-anchor', 'end').style('font-size', '12.5px').style('font-style', d.small ? 'italic' : null).text(d.p);
       g.append('line').attr('x1', x(d.off)).attr('x2', x(d.on)).attr('y1', y).attr('y2', y).attr('stroke', col).attr('stroke-width', 2.5).attr('opacity', 0.7);
       g.append('circle').attr('cx', x(d.off)).attr('cy', y).attr('r', 4).attr('fill', css('--panel')).attr('stroke', off).attr('stroke-width', 1.5);
       g.append('circle').attr('cx', x(d.on)).attr('cy', y).attr('r', 6).attr('fill', col);
       const dv = d.on - d.off, dtxt = k === 'net' || k === 'ortg' || k === 'drtg' || k === 'pace' ? sgn(dv) : (k.includes('ftr') ? sgn(dv * 100) : sgn(dv * 100) + ' pts');
       g.append('text').attr('x', W - 2).attr('y', y).attr('dy', '0.35em').attr('text-anchor', 'end').style('font-size', '12px').style('font-variant-numeric', 'tabular-nums').style('fill', col).text(dtxt);
       g.append('rect').attr('x', 0).attr('y', y - rh / 2).attr('width', W).attr('height', rh).attr('fill', 'transparent')
-        .on('mousemove', (ev) => showTip(ev, `<b>${esc(d.p)}</b>` + row('On the floor', `${fmt(d.on)} · ${Math.round(d.onP)} poss.`) + row('On the bench', `${fmt(d.off)} · ${Math.round(d.offP)} poss.`) + row('Difference', dtxt)))
+        .on('mousemove', (ev) => showTip(ev, `<b>${esc(d.p)}</b>` + row('On the floor', `${fmt(d.on)} · ${Math.round(d.onP)} poss.`) + row('On the bench', `${fmt(d.off)} · ${Math.round(d.offP)} poss.`) + row('Difference', dtxt) + (d.small ? `<div class="r"><span>Small bench sample: under ${OFF_SOLID} possessions without him</span></div>` : '')))
         .on('mouseleave', hideTip);
     });
     svg.append('text').attr('x', W - 2).attr('y', -4).attr('text-anchor', 'end').attr('class', 'lbl-muted').style('font-size', '11px').text('on − off');
-    const b = data[0];
+    const solid = data.filter((d) => !d.small), b = solid[0];
+    if (!b) { $('onoff-head').textContent = `${label} with each player on and off the floor`; }
+    else {
     const bd = b.on - b.off, btxt = ['net', 'ortg', 'drtg'].includes(k) ? `${f1(Math.abs(bd))} points per 100 possessions` : k.includes('ftr') ? `${f1(Math.abs(bd) * 100)} free throws per 100 shots` : `${f1(Math.abs(bd) * 100)} percentage points`;
     const lc = META[k][0].replace(/^./, (c) => c.toLowerCase());
     $('onoff-head').textContent = better === 0 ? `${label} with each player on and off the floor`
       : bd * better > 0 ? `${k === 'net' ? 'Kentucky' : 'Kentucky\'s ' + lc} has been ${btxt} better with ${b.p} on the floor than off`
       : `No player's minutes have improved Kentucky's ${lc}`;
-    $('onoff-note').textContent = `${label}. On/off credits a player for whoever he shares the floor with, so read it alongside the pair chart. Players need 10% of possessions and 40 possessions on the bench to be shown.`;
+    }
+    $('onoff-note').textContent = `${label}. On/off credits a player for whoever he shares the floor with, so read it alongside the pair chart. Players need 10% of possessions and ${OFF_MIN} possessions (about 40 minutes) on the bench to be shown; faded names have fewer than ${OFF_SOLID} bench possessions, too few to read much into.${hidden.length ? ' Not shown yet: ' + hidden.map((d) => `${d.p} (${Math.round(d.off.poss)} bench possessions)`).join(', ') + '.' : ''}`;
   };
 
   // ---------- 7. roles ----------
