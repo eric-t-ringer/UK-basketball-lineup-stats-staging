@@ -57,7 +57,7 @@
   .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--uk); font-weight: 650; margin: 0 0 4px; }
   h2 { font: 700 clamp(20px, 3vw, 25px)/1.22 var(--serif); margin: 0 0 6px; color: var(--fg); }
   .lede { color: var(--muted); margin: 0 0 14px; max-width: 46em; }
-  #lu-ff tr.thin td { opacity: 0.55; }
+  #lu-ff .ss { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 600; line-height: 1.4; color: var(--muted); border: 1px solid var(--line); background: var(--panel); white-space: nowrap; vertical-align: 1px; }
   .controls-inline { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
   .controls-inline select { margin: 0 4px; }
   h3.lbl-head { font: 650 14px/1.3 var(--sans); margin: 0 0 8px; }
@@ -602,7 +602,7 @@
     $('f-lumin').value = String(MIN);
     const shown = V.lu.filter((l) => l.a.poss >= MIN);
     $('lu-head').textContent = shown.length === 1 ? `Only one Kentucky lineup has played ${MIN}+ possessions together` : `The four factors for every lineup with ${MIN}+ possessions together`;
-    $('lu-note').textContent = `${shown.length} of ${V.lu.length} lineups have played at least ${MIN} possessions together (garbage time excluded when that box is checked)${state.lumin == null ? '; the minimum is set automatically to show at least 8 lineups' : ''}. Faded rows have fewer than 25 possessions, where a few plays can swing every number. The Lineups reference table at the bottom has every lineup. Even at this size a lineup can swing several points on one hot shooting night; Net is adjusted toward the team average, the four factors are not.`;
+    $('lu-note').textContent = `${shown.length} of ${V.lu.length} lineups have played at least ${MIN} possessions together (garbage time excluded when that box is checked)${state.lumin == null ? '; the minimum is set automatically to show at least 8 lineups' : ''}. Lineups tagged "small sample" have fewer than 25 possessions together, where a few plays can swing every number. The Lineups reference table at the bottom has every lineup. Even at this size a lineup can swing several points on one hot shooting night; Net is adjusted toward the team average, the four factors are not.`;
     if (!shown.length) { t.innerHTML = ''; $('lu-note').textContent = `No lineup has played ${MIN} possessions together yet. Pick a lower minimum, or see every lineup in the reference table at the bottom.`; return; }
     const top = shown.sort((x, y) => {
       const vx = val(x, luSort.key), vy = val(y, luSort.key);
@@ -617,7 +617,8 @@
       th('name', 'Lineup', 'Sort by lineup name') + th('poss', 'Poss.', 'Possessions played together') + th('adj', 'Net (adj.)', 'Scoring margin per 100 possessions, adjusted for sample size') +
       cols.map((k) => th(k, META[k][1], META[k][0])).join('') + '</tr></thead><tbody>';
     top.forEach((l) => {
-      h += `<tr${l.a.poss < 25 ? ' class="thin" title="Under 25 possessions together: a few plays can swing these numbers"' : ''}><td class="name">${l.names.map(esc).join(' · ')}</td><td>${Math.round(l.a.poss)}</td><td style="background:${diverge(20)(l.adj)};color:${Math.abs(l.adj) > 13 ? '#fff' : 'inherit'}">${sgn(l.adj)}</td>`;
+      const thin = l.a.poss < 25;
+      h += `<tr><td class="name">${l.names.map(esc).join(' · ')}</td><td>${Math.round(l.a.poss)}${thin ? '<span class="ss" title="Under 25 possessions together: a few plays can swing these numbers">small sample</span>' : ''}</td><td style="background:${diverge(20)(l.adj)};color:${Math.abs(l.adj) > 13 ? '#fff' : 'inherit'}">${sgn(l.adj)}</td>`;
       cols.forEach((k) => { const v = M[k](l.a), tv = M[k](team); const d = v == null ? 0 : (v - tv) * META[k][3] / scaleK[k]; const bg = v == null ? 'transparent' : c(d); h += `<td class="c" style="background:${bg};${Math.abs(d) > 0.65 ? 'color:#fff' : ''}">${v == null ? '—' : META[k][2](v)}</td>`; });
       h += '</tr>';
     });
